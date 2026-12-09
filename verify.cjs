@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+/* verify.cjs – kontrollerar Livräddarens data, röst och regler. Kör: node verify.cjs */
+const fs = require("fs");
+const path = require("path");
+global.window = {};
+require("./public/data.js");
+const D = window.LIV;
+const app = fs.readFileSync(path.join(__dirname, "public/app.js"), "utf8");
+const html = fs.readFileSync(path.join(__dirname, "public/index.html"), "utf8");
+const css = fs.readFileSync(path.join(__dirname, "public/styles.css"), "utf8");
+let fel = [];
+const ok = (c, m) => { if (!c) fel.push(m); };
+
+ok(Array.isArray(D.UPPGIFTER) && D.UPPGIFTER.length === 15, "ska vara 15 uppgifter");
+ok(D.NIVAER.length === 3, "ska vara 3 nivåer");
+for (let n = 0; n < 3; n++) {
+  const i = D.UPPGIFTER.filter(u => u.niva === n);
+  ok(i.length === 5, "nivå " + (n + 1) + " ska ha 5 uppgifter, har " + i.length);
+}
+const fragor = new Set();
+for (const u of D.UPPGIFTER) {
+  ok(u.fraga.length > 10, "frågan för kort: " + u.fraga);
+  ok(!fragor.has(u.fraga), "dubbel fråga: " + u.fraga); fragor.add(u.fraga);
+  ok(Array.isArray(u.steg) && u.steg.length >= 4 && u.steg.length <= 5, "4–5 steg krävs: " + u.fraga);
+  ok(new Set(u.steg).size === u.steg.length, "dubbla steg: " + u.fraga);
+  ok(u.steg.every(s => s.length > 6), "för kort steg: " + u.fraga);
+  ok(u.forklaring.length > 60, "förklaringen för kort: " + u.fraga);
+  ok(u.amne && u.amne.length > 2, "ämne saknas: " + u.fraga);
+}
+// rösten: varje replik appen säger ska ha en mp3
+const lines = JSON.parse(fs.readFileSync(path.join(__dirname, "public/ljud/lines.js"), "utf8")
+  .replace(/^window\.__ROST = /, "").replace(/;\s*$/, ""));
+const sägs = new Set([D.FEL1, D.FEL2, D.NIVA_KLAR, D.ALLA_KLARA, D.ALLA_KLARA + " " + D.SLUT_RAD]);
+D.NIVAER.forEach(n => sägs.add(n.intro));
+D.UPPGIFTER.forEach(u => { sägs.add(u.fraga); sägs.add(D.RATT + " " + u.forklaring); });
+for (const t of sägs) {
+  const h = lines[t];
+  if (!h) { fel.push("saknar mp3: " + t.slice(0, 50)); continue; }
+  const p = path.join(__dirname, "public/ljud", h + ".mp3");
+  if (!fs.existsSync(p) || fs.statSync(p).size < 400) fel.push("mp3-fil saknas/tom: " + h);
+}
+ok(sägs.size >= 30, "för få repliker: " + sägs.size);
+for (const [t, h] of Object.entries(lines)) {
+  if (!fs.existsSync(path.join(__dirname, "public/ljud", h + ".mp3"))) fel.push("lines.js pekar på saknad fil: " + h);
+}
+
+// Oberoende svarsnyckel, skriven för hand och skild från data.js:
+// första och sista stegets inledning per uppgift, i ordning.
+const NYCKEL = [
+  ["Kontrollera att platsen", "Lägg på ett tryckförband"],
+  ["Stäng av plattan", "Täck med ett rent"],
+  ["Låt personen blunda", "Sök vård"],
+  ["Lägg personen på rygg", "Håll koll på andningen"],
+  ["Ring 112 eller Giftinformation", "Följ råden"],
+  ["Kontrollera att platsen", "Öppna luftvägen"],
+  ["Lägg personen på rygg", "Fortsätt med 30 tryck"],
+  ["Starta hjärtstartaren", "Ge stöt om"],
+  ["Ring 112 och sätt på högtalare", "Fortsätt tills hjälp"],
+  ["Kontrollera att personen andas", "Håll luftvägen fri"],
+  ["Ropa att personen ska sprida", "Dra upp personen"],
+  ["Ropa lugnande", "Dra personen in"],
+  ["Bada bara där en vuxen", "Gå upp direkt"],
+  ["Ta på flytväst", "Ring 112 om någon"],
+  ["Ring alltid 112", "Följ med till sjukhus"]
+];
+ok(D.UPPGIFTER.length === NYCKEL.length, "svarsnyckeln täcker inte alla uppgifter");
+D.UPPGIFTER.forEach((u, i) => {
+  const k = NYCKEL[i] || [];
+  ok(u.steg[0].startsWith(k[0]), "fel första steg i uppgift " + (i + 1) + ": " + u.steg[0]);
+  ok(u.steg[u.steg.length - 1].startsWith(k[1]), "fel sista steg i uppgift " + (i + 1));
+});
+
+// regler
+ok(!/speechSynthesis/.test(app + html), "speechSynthesis får inte förekomma");
+ok(/kotten\.js/.test(html), "kodsnutten kotten.js saknas");
+ok(/lang="sv"/.test(html), "html lang=sv saknas");
+ok(/viewport-fit=cover/.test(html), "viewport-fit=cover saknas");
+ok(/prefers-reduced-motion/.test(css), "prefers-reduced-motion saknas i css");
+ok(/aria-label/.test(html + app), "aria-label saknas");
+ok(!/<a\s+href="http/i.test(html), "inga länkar ut");
+ok(/skolappar\.event\("level"/.test(app), "level-event saknas");
+ok(/round_start/.test(app) && /round_done/.test(app), "round-event saknas");
+
+if (fel.length) {
+  console.log("FEL (" + fel.length + "):");
+  fel.forEach(f => console.log("  - " + f));
+  process.exit(1);
+}
+console.log("OK: 15 uppgifter, 3 nivåer, " + sägs.size + " repliker med mp3, inga speechSynthesis, inga länkar ut.");

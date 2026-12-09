@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Livräddaren – första hjälpen, HLR och vattensäkerhet</title>
+<meta name="description" content="Lägg åtgärderna i rätt ordning vid blödning, brännskada, hjärtstopp och drunkningstillbud. Idrott och hälsa åk 7–9, femton kedjor i tre nivåer.">
+<meta property="og:title" content="Livräddaren – första hjälpen, HLR och vattensäkerhet">
+<meta property="og:description" content="Femton hjälpkedjor i rätt ordning: vid olyckan, vid hjärtstopp och vid vattnet. Idrott och hälsa åk 7–9.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://livraddaren.shipholm.dev/kort.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://livraddaren.shipholm.dev/">
+<meta name="skolappar:kotten" content="top-left">
+<meta name="skolappar:version" content="1">
+<meta name="skolappar:updated" content="2026-12-09">
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+<script src="https://www.skolappar.org/kotten.js" defer></script>
+</head>
+<body>
+
+<header class="hud" id="hud" hidden>
+  <div class="hud-rad">
+    <span class="hud-prickar" id="hudprickar" role="status" aria-label="Uppgifter i nivån"></span>
+    <span class="hud-stjarnor" id="stjarnrad" role="status">★ 0</span>
+    <button class="hud-knapp" id="ljudknapp" aria-label="Stäng av ljud">🔊</button>
+  </div>
+</header>
+
+<main id="spela" hidden>
+  <div class="topp">
+    <h1 class="fraga" id="fraga"></h1>
+    <p class="amne" id="amne"></p>
+  </div>
+
+  <ol class="kedja" id="kedja" aria-label="Kedjan i ordning"></ol>
+
+  <div class="hylla" id="hylla" aria-label="Steg att välja bland"></div>
+
+  <div class="forklaringsrad">
+    <p class="forklaring" id="forklaring" hidden></p>
+    <button class="nasta" id="nasta" hidden>Nästa</button>
+  </div>
+</main>
+
+<section class="start" id="start">
+  <div class="start-inner">
+    <div class="kotten-ram" id="kottenstart" aria-hidden="true"></div>
+    <h1>Livräddaren</h1>
+    <p class="ingress">Ett steg i taget när det gäller: lägg hjälpens ordning rätt – vid olyckan, vid hjärtstopp och vid vattnet.</p>
+    <button class="spela-knapp" id="spelaknapp">Spela</button>
+    <p class="start-niva">Tre nivåer · femton kedjor · stjärnor för den som lägger rätt direkt</p>
+
+    <details class="vuxen">
+      <summary>För dig som är vuxen</summary>
+      <p><strong>Vad appen tränar:</strong> att handla i rätt ordning vid en olycka – säkerhet först, sedan larm, sedan åtgärd – och att kunna de åtgärder som faktiskt räddar liv: tryck mot blödning, kylning av brännskada, hjärt- och lungräddning med 30:2, hjärtstartare och säkert agerande vid vatten och is. Varje kedja avslutas med en skriven och uppläst förklaring.</p>
+      <p><strong>Lgr22, idrott och hälsa åk 7–9:</strong> ”Första hjälpen och hjärt- och lungräddning samt hur larmning sker vid olycksfall.” (IDH.7-9.3.8) och ”Badvett och säkerhet vid vatten vintertid.” (IDH.7-9.2.5)</p>
+      <p><strong>Källor:</strong> Svenska rådet för hjärt- och lungräddning (HLR-rådet) om 30:2, 100–120 tryck i minuten och 5–6 centimeters djup; 1177 Vårdguiden om brännskador, ögonskador och förgiftning; Svenska Livräddningssällskapet om isvaka, livboj och badvett; Giftinformationscentralen om förgiftning.</p>
+      <p><strong>Så funkar det:</strong> tryck på det kort som är nästa steg. Rätt kort flyttar in i kedjan och ger en stjärna om du inte har gissat fel i uppgiften. Fel kort kostar ingenting – du får en ledtråd, och efter två fel pulserar rätt kort. Ingen klocka, inget som tar slut, ingen inloggning och inga länkar ut.</p>
+      <p class="meta">Version 1 · uppdaterad 2026-12-09</p>
+    </details>
+  </div>
+</section>
+
+<section class="slut" id="niva" hidden>
+  <div class="slut-inner">
+    <div class="kotten-ram" id="kottenniva" aria-hidden="true"></div>
+    <h2 id="nivarubrik">Snyggt!</h2>
+    <p class="slutrad" id="nivarad"></p>
+    <button class="spela-knapp" id="fortsattknapp">Fortsätt</button>
+  </div>
+</section>
+
+<section class="slut" id="slut" hidden>
+  <div class="slut-inner">
+    <div class="kotten-ram" id="kottenslut" aria-hidden="true"></div>
+    <h2 id="slutrubrik">Alla nivåer är klara!</h2>
+    <p class="slutstjarnor" id="slutstjarnor">★ 0 av 15</p>
+    <p class="slutrad" id="slutrad"></p>
+    <button class="spela-knapp" id="igenknapp">Spela igen</button>
+  </div>
+</section>
+
+<script src="data.js"></script>
+<script src="ljud/lines.js"></script>
+<script src="ljud/rosten.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
