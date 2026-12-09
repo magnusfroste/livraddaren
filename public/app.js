@@ -13,9 +13,22 @@
   };
 
   const S = {
-    niva: 0, idx: 0, stjarnor: 0, fel: 0, ljud: true,
+    niva: 0, idx: 0, stjarnor: 0, nivaStart: 0, fel: 0, ljud: true,
     uppgifter: [], steg: 0, kort: [], last: false, nastaNiva: 0
   };
+
+  /* Dubbeltryck: ett andra tryck inom 450 ms efter ett godkänt tryck, eller efter att skärmen
+     bytts, räknas inte. Ett fel kort som redan är markerat räknas inte igen. */
+  let sparrTill = 0;
+  function sparr(ms) { sparrTill = Date.now() + (ms || 450); }
+  document.addEventListener("click", (e) => {
+    const b = e.target && e.target.closest && e.target.closest("button");
+    if (!b || b.id === "ljudknapp") return;
+    if (Date.now() < sparrTill || b.classList.contains("fel")) {
+      e.stopImmediatePropagation(); e.preventDefault(); return;
+    }
+    sparr();
+  }, true);
 
   /* ---------------- röst ---------------- */
   function säg(text) {
@@ -25,6 +38,12 @@
     } else {
       console.warn("saknar mp3:", text);
     }
+  }
+  /* Rulla spelvyn så att knappen syns. Bara spelvyn – scrollIntoView skulle också flytta sidan
+     (body har overflow:hidden) och lägga text i Kotten-hörnet. */
+  function visaIRutan(knapp) {
+    const r = knapp.getBoundingClientRect(), ruta = el.spela.getBoundingClientRect();
+    if (r.bottom > ruta.bottom) el.spela.scrollTop += r.bottom - ruta.bottom + 12;
   }
   function tyst() { if (typeof window.__rostStopp === "function") window.__rostStopp(); }
 
@@ -80,7 +99,7 @@
   function uppgifterINiva(n) { return D.UPPGIFTER.filter((u) => u.niva === n); }
 
   function startaNiva(n) {
-    S.niva = n; S.idx = 0;
+    S.niva = n; S.idx = 0; S.nivaStart = S.stjarnor;
     S.uppgifter = uppgifterINiva(n);
     el.niva.hidden = true; el.slut.hidden = true; el.start.hidden = true;
     el.hud.hidden = false; el.spela.hidden = false;
@@ -106,8 +125,11 @@
     el.amne.textContent = u.amne + " · " + u.steg.length + " steg";
     el.forklaring.hidden = true; el.forklaring.textContent = "";
     el.nasta.hidden = true;
+    el.hylla.hidden = false;
     S.kort = blanda(u.steg.map((text, i) => ({ text, ratt: i })));
     ritaKedja(); ritaHylla(); ritaPrickar();
+    el.spela.scrollTop = 0;
+    sparr();
     säg(u.fraga);
     if (window.skolappar && window.skolappar.event) window.skolappar.event("round_start");
   }
@@ -163,11 +185,13 @@
       knapp.classList.add("ratt");
       blip(660);
       ritaKedja();
+      sparr(); /* kedjan växer och korten flyttar sig – ett tryck på väg räknas inte */
       setTimeout(ritaHylla, 180);
       if (S.steg === S.uppgifter[S.idx].steg.length) klartSteg();
     } else {
       S.fel++;
       knapp.classList.add("fel");
+      sparr();
       blip(180, 0.18);
       setTimeout(() => knapp.classList.remove("fel"), 700);
       if (S.fel === 1) säg(D.FEL1);
@@ -188,7 +212,11 @@
     el.forklaring.textContent = D.RATT + " " + u.forklaring;
     el.forklaring.hidden = false;
     el.nasta.hidden = false;
+    /* korten är slut: hyllan ger plats åt förklaringen och Nästa */
+    el.hylla.hidden = true;
     ritaHylla();
+    sparr();
+    visaIRutan(el.nasta);
     blip(880, 0.16);
     säg(D.RATT + " " + u.forklaring);
     if (window.skolappar && window.skolappar.event) {
@@ -204,8 +232,11 @@
       el.spela.hidden = true; el.hud.hidden = true;
       el.nivaRubrik.textContent = "Snyggt!";
       el.nivaRad.textContent = D.NIVA_KLAR;
+      const antal = S.uppgifter.length, nivans = S.stjarnor - S.nivaStart;
+      $("nivastjarnor").textContent = antal + " kedjor · " + nivans + " av " + antal + " stjärnor";
       $("kottenniva").innerHTML = kotten("hejar");
       el.niva.hidden = false;
+      sparr();
       säg(D.NIVA_KLAR);
       S.nastaNiva = S.niva + 1;
     } else {
@@ -215,12 +246,13 @@
       el.slutrad.textContent = D.SLUT_RAD;
       $("kottenslut").innerHTML = kotten("firar");
       el.slut.hidden = false;
+      sparr();
       säg(D.ALLA_KLARA + " " + D.SLUT_RAD);
     }
   }
 
   function borja() {
-    S.stjarnor = 0; S.niva = 0;
+    S.stjarnor = 0; S.niva = 0; S.nivaStart = 0;
     el.stjarnor.textContent = "★ 0";
     tyst();
     startaNiva(0);

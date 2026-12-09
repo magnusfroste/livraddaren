@@ -48,20 +48,20 @@ for (const [t, h] of Object.entries(lines)) {
 // första och sista stegets inledning per uppgift, i ordning.
 const NYCKEL = [
   ["Kontrollera att platsen", "Lägg på ett tryckförband"],
-  ["Stäng av plattan", "Täck med ett rent"],
-  ["Låt personen blunda", "Sök vård"],
-  ["Lägg personen på rygg", "Håll koll på andningen"],
-  ["Ring 112 eller Giftinformation", "Följ råden"],
-  ["Kontrollera att platsen", "Öppna luftvägen"],
+  ["Stäng av plattan", "Sök vård om skadan"],
+  ["Be personen att inte gnugga", "Sök vård om något"],
+  ["Lägg personen på rygg", "Ring 112 om hen inte vaknar"],
+  ["Ta bort det som finns kvar", "Följ råden"],
+  ["Kontrollera att platsen", "Börja med HLR"],
   ["Lägg personen på rygg", "Fortsätt med 30 tryck"],
   ["Starta hjärtstartaren", "Ge stöt om"],
-  ["Ring 112 och sätt på högtalare", "Fortsätt tills hjälp"],
-  ["Kontrollera att personen andas", "Håll luftvägen fri"],
-  ["Ropa att personen ska sprida", "Dra upp personen"],
-  ["Ropa lugnande", "Dra personen in"],
-  ["Bada bara där en vuxen", "Gå upp direkt"],
-  ["Ta på flytväst", "Ring 112 om någon"],
-  ["Ring alltid 112", "Följ med till sjukhus"]
+  ["Ring 112 och sätt på högtalaren", "Fortsätt tills hjälp"],
+  ["Kontrollera att personen andas", "Stanna kvar"],
+  ["Ring 112 och ropa", "Dra upp personen"],
+  ["Ropa på hjälp", "Håll personen varm"],
+  ["Be en vuxen", "Gå upp och värm er"],
+  ["Berätta hemma", "Ta av flytvästen först"],
+  ["Ring 112, även om", "Följ med till sjukhuset"]
 ];
 ok(D.UPPGIFTER.length === NYCKEL.length, "svarsnyckeln täcker inte alla uppgifter");
 D.UPPGIFTER.forEach((u, i) => {
